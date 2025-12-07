@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>タイマーアプリ</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">⏱️ タイマー</h1>
+
+        <div class="timer-display" id="timerDisplay">
+            <span class="time">00:00</span>
+        </div>
+
+        <div class="progress-ring">
+            <svg width="280" height="280">
+                <circle cx="140" cy="140" r="130" class="progress-ring-circle"></circle>
+                <circle cx="140" cy="140" r="130" class="progress-ring-circle-fill" id="progressCircle"></circle>
+            </svg>
+        </div>
+
+        <div class="presets">
+            <h2>プリセット</h2>
+            <div class="preset-buttons">
+                <button class="preset-btn" data-seconds="180">
+                    <span class="preset-time">3分</span>
+                    <span class="preset-label">短い休憩</span>
+                </button>
+                <button class="preset-btn" data-seconds="300">
+                    <span class="preset-time">5分</span>
+                    <span class="preset-label">集中タイム</span>
+                </button>
+                <button class="preset-btn" data-seconds="900">
+                    <span class="preset-time">15分</span>
+                    <span class="preset-label">作業時間</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="custom-timer">
+            <h3>カスタムタイマー</h3>
+            <div class="input-group">
+                <input type="number" id="minutesInput" min="0" max="59" placeholder="分" value="1">
+                <span>:</span>
+                <input type="number" id="secondsInput" min="0" max="59" placeholder="秒" value="0">
+                <button class="set-btn" id="setCustomTimer">セット</button>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="control-btn start" id="startBtn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5v14l11-7z"/>
+                </svg>
+                スタート
+            </button>
+            <button class="control-btn pause" id="pauseBtn" disabled>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/>
+                </svg>
+                一時停止
+            </button>
+            <button class="control-btn reset" id="resetBtn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/>
+                </svg>
+                リセット
+            </button>
+        </div>
+    </div>
+
+    <audio id="alarmSound" preload="auto">
+        <source src="data:audio/wav;base64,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" type="audio/wav">
+    </audio>
+
+    <script src="script.js"></script>
+</body>
+</html>
